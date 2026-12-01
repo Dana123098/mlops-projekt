@@ -26,3 +26,42 @@ Sklonowano repozytorium: `https://github.com/Nela-cat/mlops-projekt`
 ### Napotkane problemy:
 - Odtworzenie środowiska za pomocą `uv` przebiegło bezproblemowo dzięki plikowi `requirements.txt`.
 - W przypadku DVC, pobranie danych zależy od konfiguracji remote (wymagany dostęp do lokalnego storage lub chmury).
+
+
+
+
+
+
+## Pre-commit (laboratorium 4)
+
+Przed kazdym commitem automatycznie uruchamiane sa hooki ruff-check i ruff-format
+(plik `.pre-commit-config.yaml`, aktywacja: `pre-commit install`).
+
+Proba zatwierdzenia kodu z bledem jakosci (nieuzywany import i niezdefiniowana zmienna)
+zostala odrzucona przez hook:
+
+```
+> git commit -m "Test pre-commit"
+ruff check...............................................................Failed
+- hook id: ruff-check
+- exit code: 1
+- files were modified by this hook
+
+F821 Undefined name `niezdefiniowana_zmienna`
+ --> src\zly_kod.py:4:12
+  |
+3 | def funkcja():
+4 |     return niezdefiniowana_zmienna
+  |            ^^^^^^^^^^^^^^^^^^^^^^^
+
+Found 2 errors (1 fixed, 1 remaining).
+
+ruff format..............................................................Failed
+- hook id: ruff-format
+- files were modified by this hook
+
+1 file reformatted
+```
+
+Hook automatycznie usunal nieuzywany import, ale bledu F821 nie da sie naprawic
+automatycznie, dlatego commit nie zostal utworzony.
