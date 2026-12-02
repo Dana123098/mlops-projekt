@@ -65,3 +65,27 @@ ruff format..............................................................Failed
 
 Hook automatycznie usunal nieuzywany import, ale bledu F821 nie da sie naprawic
 automatycznie, dlatego commit nie zostal utworzony.
+
+
+
+
+
+
+
+
+
+
+## Rozmiary obrazu Docker (laboratorium 6)
+
+| Wariant | Znacznik | Rozmiar |
+| --- | --- | --- |
+| Jednoetapowy | projekt-api:0.1 | 1,69 GB |
+| Wieloetapowy | projekt-api:0.2 | 1,26 GB |
+
+Obraz wieloetapowy jest mniejszy o okolo 430 MB (ok. 25%). Pakiety instalowane sa
+w osobnym etapie (builder) z opcja --no-cache-dir, a do finalnego obrazu kopiowany
+jest wylacznie katalog z gotowymi pakietami. Pamiec podreczna pip i pliki
+tymczasowe instalacji pozostaja w porzuconym etapie budowania.
+
+Wersja projekt-api:0.3 dodatkowo uruchamia aplikacje jako uzytkownik
+nieuprzywilejowany `aplikacja` zamiast root.

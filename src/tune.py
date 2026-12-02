@@ -1,9 +1,10 @@
 import optuna
 from optuna_integration.mlflow import MLflowCallback
 
+from src.config import LICZBA_PROB, MLFLOW_URI, STORAGE, STUDY_NAME
 from src.data import load_data, split_data
 from src.evaluate import evaluate_model
-from src.train import STORAGE, STUDY_NAME, TRACKING_URI, train_model
+from src.train import train_model
 
 
 def objective(trial, X_train, X_test, y_train, y_test):
@@ -28,7 +29,7 @@ def main():
     X_train, X_test, y_train, y_test = split_data(X, y)
 
     mlflow_callback = MLflowCallback(
-        tracking_uri=TRACKING_URI,
+        tracking_uri=MLFLOW_URI,
         metric_name="accuracy",
     )
 
@@ -41,7 +42,7 @@ def main():
     )
     study.optimize(
         lambda trial: objective(trial, X_train, X_test, y_train, y_test),
-        n_trials=50,
+        n_trials=LICZBA_PROB,
         callbacks=[mlflow_callback],
     )
 

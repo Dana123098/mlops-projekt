@@ -7,10 +7,7 @@ from fastapi import FastAPI, HTTPException
 from mlflow.tracking import MlflowClient
 from pydantic import BaseModel, Field
 
-MLFLOW_URI = "http://127.0.0.1:5000"
-NAZWA_MODELU = "klasyfikator-nowotworu"
-ALIAS_MODELU = "champion"
-LICZBA_CECH = 30
+from src.config import ALIAS_MODELU, LICZBA_CECH, MLFLOW_URI, NAZWA_MODELU
 
 # Wektor cech jednej obserwacji - dokladnie LICZBA_CECH liczb
 WektorCech = Annotated[
