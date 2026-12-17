@@ -11,6 +11,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from src import api
 from src.api import LICZBA_CECH, InformacjeOModelu, app
 
 
@@ -92,3 +93,24 @@ def test_predict_batch_zla_dlugosc(klient):
     obserwacje = [[1.0] * LICZBA_CECH, [1.0, 2.0]]
     odpowiedz = klient.post("/predict-batch", json={"obserwacje": obserwacje})
     assert odpowiedz.status_code == 422
+
+
+def test_historia_bez_bazy(klient):
+    app.state.db_dsn = None
+    odpowiedz = klient.get("/history")
+    assert odpowiedz.status_code == 503
+
+
+def test_historia_z_baza(klient, monkeypatch):
+    wpis = {
+        "id": 1,
+        "utworzono": "2026-12-17T10:00:00+00:00",
+        "cechy": [1.0],
+        "wynik": 0,
+    }
+    monkeypatch.setattr(api.db, "pobierz_historie", lambda dsn, limit: [wpis])
+    app.state.db_dsn = "postgresql://test"
+    odpowiedz = klient.get("/history?limit=5")
+    app.state.db_dsn = None
+    assert odpowiedz.status_code == 200
+    assert odpowiedz.json() == [wpis]

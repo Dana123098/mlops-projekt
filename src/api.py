@@ -3,10 +3,11 @@ from typing import Annotated
 
 import mlflow.sklearn
 import numpy as np
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from mlflow.tracking import MlflowClient
 from pydantic import BaseModel, Field
 
+from src import db
 from src.config import ALIAS_MODELU, LICZBA_CECH, MLFLOW_URI, NAZWA_MODELU
 
 # Wektor cech jednej obserwacji - dokladnie LICZBA_CECH liczb
@@ -75,9 +76,15 @@ async def lifespan(app: FastAPI):
         f"models:/{NAZWA_MODELU}@{ALIAS_MODELU}"
     )
     app.state.model_info = pobierz_informacje_o_modelu()
+    app.state.db_dsn = db.pobierz_dsn()
+    if app.state.db_dsn:
+        db.inicjalizuj_baze(app.state.db_dsn)
+    else:
+        print("UWAGA: brak DATABASE_URL - historia predykcji nie bedzie zapisywana")
     yield
     app.state.model = None
     app.state.model_info = None
+    app.state.db_dsn = None
 
 
 app = FastAPI(
@@ -115,6 +122,9 @@ def predict(zadanie: ZadaniePredykcji):
     obserwacja = np.array(zadanie.cechy).reshape(1, -1)
     klasa = int(model.predict(obserwacja)[0])
     prawdopodobienstwa = model.predict_proba(obserwacja)[0]
+    dsn = getattr(app.state, "db_dsn", None)
+    if dsn:
+        db.zapisz_predykcje(dsn, zadanie.cechy, klasa)
     return OdpowiedzPredykcji(
         klasa=klasa,
         prawdopodobienstwo=float(prawdopodobienstwa[klasa]),
@@ -136,3 +146,13 @@ def predict_batch(zadanie: ZadaniePredykcjiPaczki):
             for k, p in zip(klasy, wybrane)
         ]
     )
+
+
+@app.get("/history")
+def history(limit: int = Query(default=10, ge=1, le=100)):
+    dsn = getattr(app.state, "db_dsn", None)
+    if not dsn:
+        raise HTTPException(
+            status_code=503, detail="Baza danych nie jest skonfigurowana"
+        )
+    return db.pobierz_historie(dsn, limit)
