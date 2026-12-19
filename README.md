@@ -11,7 +11,6 @@ Numer albumu: 99789
 | conda | ~30-60 s | environment.yml | conda env create -f environment.yml | Złożone projekty, pakiety C/C++ i CUDA. |
 | DVC | N/A | .dvc (np. housing.csv.dvc) | dvc pull | Wersjonuje duże dane i modele. Git odpowiada za kod, DVC za pliki danych. |
 
-
 ## Ćwiczenie nr 3 - Odtworzenie repozytorium partnera
 
 Sklonowano repozytorium: `https://github.com/Nela-cat/mlops-projekt`
@@ -26,11 +25,6 @@ Sklonowano repozytorium: `https://github.com/Nela-cat/mlops-projekt`
 ### Napotkane problemy:
 - Odtworzenie środowiska za pomocą `uv` przebiegło bezproblemowo dzięki plikowi `requirements.txt`.
 - W przypadku DVC, pobranie danych zależy od konfiguracji remote (wymagany dostęp do lokalnego storage lub chmury).
-
-
-
-
-
 
 ## Pre-commit (laboratorium 4)
 
@@ -66,15 +60,6 @@ ruff format..............................................................Failed
 Hook automatycznie usunal nieuzywany import, ale bledu F821 nie da sie naprawic
 automatycznie, dlatego commit nie zostal utworzony.
 
-
-
-
-
-
-
-
-
-
 ## Rozmiary obrazu Docker (laboratorium 6)
 
 | Wariant | Znacznik | Rozmiar |
@@ -90,15 +75,34 @@ tymczasowe instalacji pozostaja w porzuconym etapie budowania.
 Wersja projekt-api:0.3 dodatkowo uruchamia aplikacje jako uzytkownik
 nieuprzywilejowany `aplikacja` zamiast root.
 
+## Przepływ gałęzi GitFlow i poprawka krytyczna (laboratorium 8)
 
+```
+main      o------------------o v1.0.0----------------o v1.0.1
+           \                /     \                 /
+hotfix/*    \              /       o-- poprawka ---o------.
+             \            /                                \
+develop       o----o-----o------- zmiana rozwojowa ---------o---->
+                    \   /
+feature/*            o-o
+```
 
+1. `feature/pipeline-ci` → `develop` (PR #1: ciągła integracja, recenzja w parach).
+2. Wydanie: `develop` → `main` (PR #2), znacznik `v1.0.0`.
+3. Zmiana rozwojowa `feature/test-wersji` → `develop` (PR #3) – od tej chwili `develop` i `main` się różnią.
+4. Poprawka `hotfix/wersja-api` wywiedziona z `main` → `main` (PR #4, znacznik `v1.0.1`) oraz → `develop` (PR #5).
 
+Poprawka usuwa usterkę wskazaną w recenzji PR #1: wersja usługi widoczna w dokumentacji API
+była wpisana na sztywno w `src/api.py` (`version="1.0.0"`), zamiast pochodzić z modułu
+`src/wersja.py`. Test `tests/test_wersja_api.py` potwierdza zgodność obu wartości.
 
+**Dlaczego gałąź poprawki wychodzi z `main`?** Gałąź `main` zawiera dokładnie ten kod,
+który został wydany. Poprawka wywiedziona z `main` zawiera tylko naprawę usterki. Gdyby
+wyszła z `develop`, do wydania poprawkowego trafiłyby razem z nią niedokończone
+i jeszcze niewydawane zmiany rozwojowe.
 
-
-
-make lint
-make test
-git add tests/test_wersja.py README.md
-git commit -m "Test formatu wersji i opis przeplywu GitFlow"
-git push -u origin feature/test-wersji
+**Co by się stało bez doprowadzenia poprawki do `develop`?** Gałąź `develop` nadal
+zawierałaby błąd: dalsza praca i testy odbywałyby się na wadliwym kodzie, a test
+z poprawki nie istniałby w `develop`. Przy kolejnym wydaniu (`develop` → `main`) mogłoby
+dojść do konfliktu w tych samych liniach, a jego rozwiązanie na korzyść `develop`
+przywróciłoby usterkę naprawioną w wersji 1.0.1 (regresja).
