@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from src import db
 from src.config import ALIAS_MODELU, LICZBA_CECH, MLFLOW_URI, NAZWA_MODELU
+from src.wersja import WERSJA_API
 
 # Wektor cech jednej obserwacji - dokladnie LICZBA_CECH liczb
 WektorCech = Annotated[
@@ -90,7 +91,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="API projektu semestralnego",
     description="Serwowanie modelu klasyfikacyjnego z rejestru MLflow",
-    version="1.0.0",
+    version=WERSJA_API,
     lifespan=lifespan,
 )
 
