@@ -89,3 +89,16 @@ tymczasowe instalacji pozostaja w porzuconym etapie budowania.
 
 Wersja projekt-api:0.3 dodatkowo uruchamia aplikacje jako uzytkownik
 nieuprzywilejowany `aplikacja` zamiast root.
+
+
+
+
+
+
+
+
+make lint
+make test
+git add tests/test_wersja.py README.md
+git commit -m "Test formatu wersji i opis przeplywu GitFlow"
+git push -u origin feature/test-wersji
